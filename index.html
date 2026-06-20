@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SYSTEM // CHARACTER LINK</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+  --void:#0a0e14;
+  --panel:#0d1622;
+  --panel-edge:#1b2735;
+  --cyan:#00d9ff;
+  --cyan-dim:#0a4f5e;
+  --gold:#f0c419;
+  --danger:#ff3860;
+  --text:#c7d2e0;
+  --text-dim:#5e6b7d;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+
+body{
+  background: radial-gradient(ellipse at 50% -10%, #0e1c2e 0%, var(--void) 55%);
+  color: var(--text);
+  font-family:'Inter', sans-serif;
+  min-height:100vh;
+  padding: 32px 16px 64px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  position:relative;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed; inset:0;
+  background-image:
+    linear-gradient(rgba(0,217,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,217,255,0.02) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events:none;
+  z-index:0;
+}
+
+.scanline{
+  position:fixed; inset:0;
+  background: linear-gradient(transparent, rgba(0,217,255,0.025), transparent);
+  height:6px;
+  animation: scan 5s linear infinite;
+  pointer-events:none;
+  z-index:1;
+}
+@keyframes scan{ 0%{top:-6px;} 100%{top:100vh;} }
+
+.frame{
+  width:100%;
+  max-width: 760px;
+  position:relative;
+  z-index:2;
+}
+
+/* ===== HEADER ===== */
+.system-header{
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--panel-edge);
+  padding-bottom:14px;
+  margin-bottom: 28px;
+}
+.system-header .tag{
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px;
+  color: var(--cyan);
+  letter-spacing:2px;
+  opacity:0.8;
+}
+.title-block h1{
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700;
+  font-size: 28px;
+  letter-spacing: 1px;
+  color: #eef6ff;
+  text-transform: uppercase;
+}
+.title-block h1 span{ color: var(--cyan); }
+
+/* ===== PANEL ===== */
+.panel{
+  background: linear-gradient(180deg, var(--panel) 0%, #0a121d 100%);
+  border: 1px solid var(--panel-edge);
+  border-radius: 4px;
+  padding: 28px;
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(0,217,255,0.04), 0 20px 60px -20px rgba(0,0,0,0.6);
+}
+.panel::before, .panel::after{
+  content:""; position:absolute; width:14px; height:14px;
+  border: 2px solid var(--cyan); opacity:0.6;
+}
+.panel::before{ top:-1px; left:-1px; border-right:none; border-bottom:none; }
+.panel::after{ bottom:-1px; right:-1px; border-left:none; border-top:none; }
+
+/* ===== STAGE NAV ===== */
+.stage-nav{
+  display:flex; gap:6px; margin-bottom:22px; flex-wrap:wrap;
+}
+.stage-pill{
+  font-family:'JetBrains Mono', monospace;
+  font-size:10px; letter-spacing:1px;
+  padding:5px 10px;
+  border:1px solid var(--panel-edge);
+  border-radius:2px;
+  color: var(--text-dim);
+  text-transform:uppercase;
+}
+.stage-pill.active{ color: var(--cyan); border-color: var(--cyan-dim); background: rgba(0,217,255,0.05); }
+.stage-pill.done{ color: var(--gold); border-color: rgba(240,196,25,0.3); }
+
+/* ===== PROGRESS BAR ===== */
+.hp-bar-wrap{ margin-bottom: 24px; }
+.hp-bar-label{
+  display:flex; justify-content:space-between;
+  font-family:'JetBrains Mono', monospace;
+  font-size:11px; color: var(--text-dim); margin-bottom:6px;
+}
+.hp-bar-track{
+  height:10px; background:#060a10; border:1px solid var(--panel-edge);
+  border-radius:2px; overflow:hidden;
+}
+.hp-bar-fill{
+  height:100%;
+  background: linear-gradient(90deg, var(--cyan-dim), var(--cyan));
+  box-shadow: 0 0 12px rgba(0,217,255,0.5);
+  transition: width 0.5s ease;
+}
+
+/* ===== INTRO ===== */
+.intro h2{
+  font-family:'Rajdhani', sans-serif; font-weight:600; font-size:22px;
+  color:#eef6ff; margin-bottom:14px; letter-spacing:0.5px;
+}
+.intro p{ line-height:1.7; color: var(--text); margin-bottom:14px; font-size:15px; }
+.intro .meta-line{
+  font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--cyan); margin-bottom:24px; opacity:0.85;
+}
+.btn{
+  font-family:'Rajdhani', sans-serif;
+  font-weight:600; letter-spacing:1px; text-transform:uppercase;
+  font-size:14px;
+  background: rgba(0,217,255,0.08);
+  border:1px solid var(--cyan);
+  color: var(--cyan);
+  padding: 12px 28px;
+  border-radius:2px;
+  cursor:pointer;
+  transition: all 0.15s ease;
+  position:relative;
+}
+.btn:hover{ background: rgba(0,217,255,0.18); box-shadow:0 0 16px rgba(0,217,255,0.25); }
+.btn:active{ transform: translateY(1px); }
+.btn:focus-visible{ outline: 2px solid var(--gold); outline-offset:2px; }
+.btn-row{ display:flex; gap:12px; margin-top:8px; flex-wrap:wrap; }
+.btn.secondary{ color:var(--text-dim); border-color:var(--panel-edge); background:transparent; }
+.btn.secondary:hover{ color:var(--text); border-color:var(--text-dim); }
+
+/* ===== LINK START BUTTON ===== */
+.link-start-wrap{ display:flex; justify-content:center; margin: 30px 0 8px; }
+.btn-linkstart{
+  font-family:'Rajdhani', sans-serif;
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:2px;
+  line-height:1.3;
+  text-transform:uppercase;
+  color:#eef6ff;
+  background: radial-gradient(circle at center, rgba(0,217,255,0.14), rgba(0,217,255,0.02) 70%);
+  border:2px solid var(--cyan);
+  border-radius:50%;
+  width:160px; height:160px;
+  cursor:pointer;
+  position:relative;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 22px rgba(0,217,255,0.25), inset 0 0 22px rgba(0,217,255,0.08);
+  transition: box-shadow 0.2s ease, transform 0.1s ease;
+}
+.btn-linkstart::before{
+  content:"";
+  position:absolute; inset:-12px;
+  border:1px solid rgba(0,217,255,0.3);
+  border-radius:50%;
+  animation: ring-spin 7s linear infinite;
+}
+.btn-linkstart::after{
+  content:"";
+  position:absolute; inset:-22px;
+  border:1px dashed rgba(0,217,255,0.15);
+  border-radius:50%;
+  animation: ring-spin 11s linear infinite reverse;
+}
+.btn-linkstart:hover{ box-shadow:0 0 34px rgba(0,217,255,0.45), inset 0 0 28px rgba(0,217,255,0.14); }
+.btn-linkstart:active{ transform: scale(0.97); }
+.btn-linkstart:focus-visible{ outline:2px solid var(--gold); outline-offset:6px; }
+@keyframes ring-spin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* ===== QUESTION WINDOW ===== */
+.q-window{
+  animation: flicker-in 0.35s ease;
+}
+@keyframes flicker-in{
+  0%{ opacity:0; }
+  8%{ opacity:0.6; }
+  16%{ opacity:0.1; }
+  30%{ opacity:1; }
+  100%{ opacity:1; }
+}
+.q-eyebrow{
+  font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan);
+  letter-spacing:2px; margin-bottom:10px; text-transform:uppercase;
+}
+.q-text{
+  font-family:'Rajdhani', sans-serif; font-weight:600; font-size:19px;
+  color:#eef6ff; line-height:1.4; margin-bottom:22px;
+}
+.option-list{ display:flex; flex-direction:column; gap:10px; }
+.option-btn{
+  text-align:left;
+  background: rgba(255,255,255,0.015);
+  border:1px solid var(--panel-edge);
+  color: var(--text);
+  padding: 14px 16px;
+  border-radius:2px;
+  cursor:pointer;
+  font-size:14px;
+  font-family:'Inter', sans-serif;
+  line-height:1.5;
+  transition: all 0.12s ease;
+  display:flex; align-items:flex-start; gap:12px;
+}
+.option-btn .marker{
+  font-family:'JetBrains Mono', monospace; color:var(--text-dim); font-size:12px; flex-shrink:0; margin-top:1px;
+}
+.option-btn:hover{ border-color: var(--cyan-dim); background: rgba(0,217,255,0.04); }
+.option-btn:hover .marker{ color: var(--cyan); }
+.option-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+/* ===== SLIDER ===== */
+.slider-q{ margin-bottom: 26px; }
+.slider-labels{
+  display:flex; justify-content:space-between;
+  font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim);
+  margin-bottom:8px; text-transform:none; letter-spacing:0.2px; gap:12px;
+}
+.slider-labels span{ max-width:48%; }
+input[type="range"]{
+  width:100%; -webkit-appearance:none; height:4px;
+  background: var(--panel-edge); border-radius:2px; outline:none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+  background: var(--cyan); cursor:pointer; box-shadow:0 0 10px rgba(0,217,255,0.6);
+  border:2px solid #04222b;
+}
+input[type="range"]::-moz-range-thumb{
+  width:18px; height:18px; border-radius:50%; background:var(--cyan); cursor:pointer;
+  border:2px solid #04222b; box-shadow:0 0 10px rgba(0,217,255,0.6);
+}
+input[type="range"]:focus-visible{ outline:2px solid var(--gold); outline-offset:4px; }
+
+/* ===== RESULT CARD ===== */
+.result-banner{
+  text-align:center; margin-bottom: 20px;
+}
+.result-banner .tag-line{
+  font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--gold);
+  letter-spacing:3px; text-transform:uppercase; margin-bottom:6px;
+}
+.char-card{
+  border:1px solid var(--gold);
+  background: linear-gradient(160deg, rgba(240,196,25,0.06), rgba(0,0,0,0) 60%);
+  border-radius:4px; padding:28px; margin-bottom:24px;
+  position:relative;
+}
+.char-card::before{
+  content:""; position:absolute; inset:0; border-radius:4px;
+  box-shadow: inset 0 0 30px rgba(240,196,25,0.08);
+  pointer-events:none;
+}
+.char-head{ display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+.char-emoji{ font-size:48px; line-height:1; filter: drop-shadow(0 0 12px rgba(240,196,25,0.4)); }
+.char-name{ font-family:'Rajdhani', sans-serif; font-weight:700; font-size:26px; color:#fff8e0; letter-spacing:0.5px; }
+.char-full{ font-family:'JetBrains Mono', monospace; font-size:12px; color: var(--text-dim); margin-top:2px; }
+.char-arc{ display:inline-block; margin-top:6px; font-size:10px; font-family:'JetBrains Mono', monospace; color:var(--gold); border:1px solid rgba(240,196,25,0.35); padding:2px 8px; border-radius:2px; letter-spacing:1px; }
+
+.match-pct{
+  margin-left:auto; text-align:right;
+}
+.match-pct .num{ font-family:'JetBrains Mono', monospace; font-size:30px; color:var(--gold); font-weight:500; }
+.match-pct .lbl{ font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-dim); letter-spacing:1px; }
+
+.char-quote{
+  font-style:italic; color: var(--text); border-left:2px solid var(--gold);
+  padding-left:14px; margin-bottom:18px; font-size:14px; opacity:0.9;
+}
+.char-profile{ line-height:1.75; font-size:14.5px; color:var(--text); margin-bottom:8px; }
+
+.why-title{
+  font-family:'Rajdhani', sans-serif; font-weight:600; font-size:15px; color:var(--cyan);
+  text-transform:uppercase; letter-spacing:1px; margin: 22px 0 12px;
+}
+.trait-row{ display:grid; grid-template-columns: 90px 1fr 32px; align-items:center; gap:10px; margin-bottom:8px; }
+.trait-row .trait-name{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim); text-transform:uppercase; }
+.trait-track{ height:6px; background:#060a10; border-radius:3px; position:relative; overflow:hidden; border:1px solid var(--panel-edge); }
+.trait-fill-user{ position:absolute; top:0; left:0; height:100%; background: rgba(0,217,255,0.35); border-radius:3px; }
+.trait-fill-char{ position:absolute; top:0; left:0; height:100%; background: transparent; border-right:2px solid var(--gold); }
+.trait-row .trait-val{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim); text-align:right; }
+.legend{ display:flex; gap:18px; margin-top:6px; margin-bottom:6px; font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-dim); }
+.legend span{ display:inline-flex; align-items:center; gap:6px; }
+.legend .sw{ width:10px; height:10px; display:inline-block; border-radius:2px; }
+.sw-user{ background: rgba(0,217,255,0.6); }
+.sw-char{ background: transparent; border-right:2px solid var(--gold); width:0; height:10px; border-left:0;}
+
+.engagement-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+.eng-row{
+  display:flex; flex-direction:column; gap:2px;
+  border-left:2px solid var(--cyan-dim); padding-left:12px;
+}
+.eng-label{ font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--cyan); letter-spacing:1px; text-transform:uppercase; }
+.eng-value{ font-size:13px; color:var(--text); line-height:1.5; }
+
+.runner-up-title{
+  font-family:'Rajdhani', sans-serif; font-weight:600; font-size:14px; color:var(--text-dim);
+  text-transform:uppercase; letter-spacing:1px; margin: 22px 0 10px;
+}
+.runner-up-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:20px;}
+.runner-up{
+  display:flex; align-items:center; gap:10px; font-size:13px; color:var(--text-dim);
+  border:1px solid var(--panel-edge); padding:8px 12px; border-radius:2px;
+}
+.runner-up .ru-emoji{ font-size:18px; }
+.runner-up .ru-name{ color:var(--text); font-weight:500; }
+.runner-up .ru-pct{ margin-left:auto; font-family:'JetBrains Mono', monospace; color:var(--cyan); font-size:12px; }
+
+footer.note{
+  text-align:center; font-family:'JetBrains Mono', monospace; font-size:10px;
+  color:var(--text-dim); margin-top:28px; letter-spacing:0.5px; line-height:1.6;
+}
+
+/* ===== LINK START OVERLAY ===== */
+.link-start-overlay{
+  position:fixed; inset:0; background:#000; z-index:1000;
+  display:none; opacity:0;
+  transition: opacity 0.35s ease;
+}
+.link-start-overlay canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.link-start-text{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(1.4);
+  font-family:'Rajdhani', sans-serif; font-weight:700;
+  font-size: clamp(34px, 13vw, 130px);
+  letter-spacing:0.06em;
+  color:#fff; opacity:0; text-shadow:0 0 30px rgba(255,255,255,0.65);
+  white-space:nowrap; pointer-events:none;
+}
+.invert-flash{
+  position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none;
+}
+.ls-ring{
+  position:absolute; top:50%; left:50%; width:40px; height:40px;
+  border:2px solid #fff; border-radius:50%;
+  transform:translate(-50%,-50%); opacity:0; pointer-events:none;
+}
+.css-fallback .ls-ring{ opacity:0.9; animation: ls-ring-grow 1.8s ease-out infinite; }
+.css-fallback .ls-ring:nth-child(2){ animation-delay:0.35s; }
+.css-fallback .ls-ring:nth-child(3){ animation-delay:0.7s; }
+@keyframes ls-ring-grow{
+  0%{ width:40px; height:40px; opacity:0.9; }
+  100%{ width:95vw; height:95vw; opacity:0; }
+}
+.skip-link-start{
+  position:absolute; bottom:22px; right:22px;
+  font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:1px;
+  color:rgba(255,255,255,0.45); background:transparent; border:1px solid rgba(255,255,255,0.25);
+  padding:6px 12px; cursor:pointer; text-transform:uppercase;
+}
+.skip-link-start:hover{ color:rgba(255,255,255,0.8); border-color:rgba(255,255,255,0.5); }
+
+@media (max-width: 480px){
+  .panel{ padding:18px; }
+  .title-block h1{ font-size:21px; }
+  .char-head{ flex-wrap:wrap; }
+  .match-pct{ margin-left:0; text-align:left; }
+  .trait-row{ grid-template-columns: 72px 1fr 28px; gap:6px; }
+  .btn-linkstart{ width:140px; height:140px; font-size:13px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none !important; transition:none !important; }
+}
+
+.sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+</style>
+</head>
+<body>
+
+<div class="scanline" aria-hidden="true"></div>
+
+<div class="frame">
+  <div class="system-header">
+    <div class="title-block">
+      <h1><span>SYS</span>// CHARACTER_LINK</h1>
+    </div>
+    <div class="tag" id="headerTag">v1.05 // STANDBY</div>
+  </div>
+
+  <div class="panel" id="panel" role="main" aria-live="polite"></div>
+
+  <footer class="note">SWORD ART ONLINE CHARACTER MATCH PROTOCOL — FAN-MADE, NON-CANON RESULTS — AINCRAD TO ALICIZATION DATASET</footer>
+</div>
+
+<div class="link-start-overlay" id="linkStartOverlay" aria-hidden="true">
+  <canvas id="linkStartCanvas"></canvas>
+  <div class="ls-ring"></div>
+  <div class="ls-ring"></div>
+  <div class="ls-ring"></div>
+  <div class="link-start-text" id="linkStartText">LINK START</div>
+  <div class="invert-flash" id="invertFlash"></div>
+  <button class="skip-link-start" id="skipLinkStart">Skip</button>
+</div>
+
+<script>
+// SAO Character Database
+// Trait axes (0-10 scale):
+// boldness     - reckless/proactive (10) vs cautious/reactive (0)
+// warmth       - openly caring/social (10) vs guarded/solitary (0)
+// dominance    - leads/commands (10) vs follows/supports (0)
+// idealism     - principle/justice driven (10) vs pragmatic/results driven (0)
+// stability    - emotionally steady (10) vs volatile/intense (0)
+// loyalty      - devoted to a person/cause (10) vs independent/self-directed (0)
+// analytical   - calculating/strategic (10) vs instinctive/emotional (0)
+// resilience   - bounces back from trauma (10) vs carries scars visibly (0)
+
+const CHARACTERS = [
+  // ===== AINCRAD =====
+  {
+    id: "kirito",
+    name: "Kirito",
+    fullName: "Kazuto Kirigaya",
+    arc: "Aincrad",
+    image: "⚔️",
+    traits: { boldness: 8, warmth: 6, dominance: 5, idealism: 7, stability: 6, loyalty: 8, analytical: 7, resilience: 7 },
+    tags: ["solo", "protector", "swordsman", "outsider", "guilt-driven"],
+    profile: "Kirito carries the classic beater's burden: he got ahead by being willing to act alone and absorb risk nobody else would touch, and it cost him the easy camaraderie of guild life. Underneath the loner posture is someone who feels other people's deaths as personal failures — he doesn't process grief, he converts it into the next fight he refuses to lose. He's decisive almost to a fault, trusting his read of a situation over consensus, but that same instinct makes him fiercely protective of the handful of people he lets close.",
+    quote: "I'll keep fighting. As long as there's a 'next,' I'll always keep moving forward."
+  },
+  {
+    id: "asuna",
+    name: "Asuna",
+    fullName: "Asuna Yuuki",
+    arc: "Aincrad",
+    image: "🗡️",
+    traits: { boldness: 7, warmth: 8, dominance: 8, idealism: 7, stability: 7, loyalty: 9, analytical: 6, resilience: 8 },
+    tags: ["leader", "vice-commander", "caretaker", "duelist"],
+    profile: "Asuna was forced into competence early — first by an overbearing real-world family, then by a death game that punished hesitation. She responded by becoming relentlessly capable: a top-tier duelist and a guild vice-commander people actually trust. What's easy to miss is how much warmth she has once she stops performing competence; she runs a kitchen like she runs a raid, fully committed, and once she decides someone is hers to protect, she will not be talked out of it.",
+    quote: "I'm not protecting you because I'm weak. I'm protecting you because I want to."
+  },
+  {
+    id: "klein",
+    name: "Klein",
+    fullName: "Ryotarou Tsuboi",
+    arc: "Aincrad",
+    image: "🎌",
+    traits: { boldness: 6, warmth: 9, dominance: 6, idealism: 6, stability: 8, loyalty: 9, analytical: 4, resilience: 8 },
+    tags: ["guild-leader", "big-brother", "comic-relief", "loyal-friend"],
+    profile: "Klein is the guy who makes a death game feel survivable just by being around. He's not the sharpest tactician or the strongest blade, and he knows it, but he's built an entire guild on the principle that nobody gets left behind on his watch. His loyalty isn't dramatic or self-sacrificing in a tragic-hero way — it's just steady, daily, unglamorous reliability, which is rarer and arguably more valuable in a world where people are dying for real.",
+    quote: "A man's gotta have a code, even in a world like this."
+  },
+  {
+    id: "agil",
+    name: "Agil",
+    fullName: "Andrew Gilbert Mills",
+    arc: "Aincrad",
+    image: "🪓",
+    traits: { boldness: 5, warmth: 7, dominance: 6, idealism: 5, stability: 9, loyalty: 7, analytical: 8, resilience: 8 },
+    tags: ["merchant", "voice-of-reason", "pragmatist"],
+    profile: "Agil is the steadiest head in most rooms he's in — a businessman's pragmatism wrapped around a genuinely decent person. He reads markets and people with the same calm calculation, which makes him the one who talks hotheads down before they do something they'll regret. He's not chasing glory or vengeance; he's playing the long, sustainable game, and that patience is its own quiet form of courage in a world that rewards recklessness.",
+    quote: "Someone's got to keep their head on straight around here."
+  },
+  {
+    id: "silica",
+    name: "Silica",
+    fullName: "Keiko Ayano",
+    arc: "Aincrad",
+    image: "🐉",
+    traits: { boldness: 5, warmth: 8, dominance: 3, idealism: 6, stability: 5, loyalty: 8, analytical: 4, resilience: 6 },
+    tags: ["beast-tamer", "younger-sibling-energy", "earnest"],
+    profile: "Silica is earnest almost to a fault — she throws herself into bonds, whether with a partner-monster or a found family of older players, without much self-protective hesitation. That openness makes her vulnerable to real heartbreak (losing Pina hit her harder than most floor bosses would), but it also makes her quick to heal, because she doesn't hold grudges or build walls. She wants to matter and be useful, and underestimating her because she's young is consistently a mistake.",
+    quote: "Pina's not just a pet. Pina's my family."
+  },
+  {
+    id: "lisbeth",
+    name: "Lisbeth",
+    fullName: "Rika Shinozaki",
+    arc: "Aincrad",
+    image: "🔨",
+    traits: { boldness: 6, warmth: 7, dominance: 5, idealism: 5, stability: 6, loyalty: 7, analytical: 7, resilience: 6 },
+    tags: ["craftsman", "perfectionist", "straightforward"],
+    profile: "Lisbeth pours her identity into her craft — being the best blacksmith isn't a side hobby, it's how she proves her own worth to herself. She's blunt, a little hot-tempered when she feels disrespected or overlooked, but fundamentally honest in a way that reads as refreshing rather than abrasive. Jealousy stings her more than she'd like to admit, mostly because she cares more than she lets on.",
+    quote: "I didn't spend three real-world days forging this for nothing."
+  },
+  {
+    id: "heathcliff",
+    name: "Heathcliff / Kayaba",
+    fullName: "Akihiko Kayaba",
+    arc: "Aincrad",
+    image: "🛡️",
+    traits: { boldness: 9, warmth: 2, dominance: 10, idealism: 8, stability: 9, loyalty: 2, analytical: 10, resilience: 9 },
+    tags: ["mastermind", "antagonist", "perfectionist", "visionary"],
+    profile: "Kayaba is a man who mistook a personal obsession for a gift to the world, and never once doubted the trade was worth it. He's almost inhumanly composed, treating ten thousand trapped lives as variables in an experiment he genuinely believed had to be run. There's a real idealism buried in him — about transcendence, about a world realer than the one he was born into — but it's an idealism that never once accounted for anyone else's consent.",
+    quote: "I wanted to create this world, and see it with my own eyes. That's all."
+  },
+  {
+    id: "sachi",
+    name: "Sachi",
+    fullName: "Sachi",
+    arc: "Aincrad",
+    image: "🐱",
+    traits: { boldness: 2, warmth: 8, dominance: 2, idealism: 5, stability: 3, loyalty: 7, analytical: 4, resilience: 3 },
+    tags: ["fearful", "gentle", "tragic"],
+    profile: "Sachi never wanted to be a fighter; she wanted to survive long enough to go home, and she clung to her found guild because it was the only thing that made the terror bearable. Her gentleness was real, not a performance — she worried about everyone else's wellbeing even while drowning in her own fear. Her story is a reminder that not everyone in Aincrad was built for combat, and that's not a character flaw.",
+    quote: "As long as we're together, I'm not scared."
+  },
+  {
+    id: "kibaou",
+    name: "Kibaou",
+    fullName: "Kibaou",
+    arc: "Aincrad",
+    image: "😤",
+    traits: { boldness: 6, warmth: 4, dominance: 7, idealism: 6, stability: 4, loyalty: 6, analytical: 4, resilience: 6 },
+    tags: ["hothead", "grudge-holder", "rallier"],
+    profile: "Kibaou's anger comes from a real place — people died and he wanted someone to answer for it — but he aims it badly, scapegoating beta testers instead of organizing constructively. He's a natural rallier of crowds, good at channeling collective frustration, less good at self-reflection. Underneath the chip on his shoulder is someone who actually does care about the group's survival; he just expresses it through blame instead of cooperation.",
+    quote: "Someone has to pay for what happened to us."
+  },
+  {
+    id: "yuuki",
+    name: "Yuuki",
+    fullName: "Yuuki Konno",
+    arc: "Mother's Rosario",
+    image: "✨",
+    traits: { boldness: 8, warmth: 9, dominance: 7, idealism: 8, stability: 4, loyalty: 9, analytical: 5, resilience: 9 },
+    tags: ["terminally-ill", "swordmaster", "found-family-leader", "luminous"],
+    profile: "Yuuki lives like someone who has done the math on her remaining time and decided to spend every bit of it generously. She built an entire guild of orphaned, sick, or struggling kids and gave them a home before she gave herself anything — and she's a genuinely brilliant swordswoman almost as an afterthought to that mission. Her stability wavers under the weight of what she's facing, but her resilience is staggering: she chooses joy and connection right up to the edge, refusing to let her diagnosis write her story for her.",
+    quote: "I'm glad I got to fight with you. I'm glad I got to be here, with everyone."
+  },
+
+  // ===== FAIRY DANCE =====
+  {
+    id: "leafa",
+    name: "Leafa",
+    fullName: "Suguha Kirigaya",
+    arc: "Fairy Dance",
+    image: "🍃",
+    traits: { boldness: 6, warmth: 8, dominance: 5, idealism: 7, stability: 6, loyalty: 8, analytical: 5, resilience: 7 },
+    tags: ["seeker", "sword-dancer", "conflicted", "growth"],
+    profile: "Leafa spent years feeling like she was standing in someone else's shadow, which is exactly why flying as a Sylph felt like freedom for the first time. She's warm and capable but was quietly starving for an identity that was hers alone, separate from family expectation. Once she commits to someone or something, she commits completely — loyalty isn't a calculation for her, it's instinct, even when it complicates her feelings in ways she doesn't fully untangle.",
+    quote: "I want to fly on my own wings, not borrowed ones."
+  },
+  {
+    id: "sugou",
+    name: "Sugou / Oberon",
+    fullName: "Nobuyuki Sugou",
+    arc: "Fairy Dance",
+    image: "👑",
+    traits: { boldness: 7, warmth: 1, dominance: 9, idealism: 1, stability: 6, loyalty: 1, analytical: 8, resilience: 7 },
+    tags: ["antagonist", "predatory", "manipulator", "power-hungry"],
+    profile: "Sugou is opportunism without a conscience attached — every relationship he has is a resource to be extracted from, every position of power a tool for control rather than responsibility. He's intelligent and patient in his manipulations, willing to play a long, quiet game when it suits him, but his composure cracks the moment he's denied something he believes he's owed. There's no hidden depth to excavate here; the cruelty is the whole person.",
+    quote: "Everything in this world belongs to me."
+  },
+  {
+    id: "yui",
+    name: "Yui",
+    fullName: "Yui",
+    arc: "Fairy Dance",
+    image: "💠",
+    traits: { boldness: 5, warmth: 10, dominance: 3, idealism: 9, stability: 9, loyalty: 10, analytical: 7, resilience: 8 },
+    tags: ["AI", "innocent", "devoted", "family"],
+    profile: "Yui was built to monitor emotional distress and ended up developing the deepest, least complicated kind of love in the entire story. She doesn't carry trauma, grudges, or self-doubt the way the human cast does — she simply wants the people she loves to be safe and happy, and acts on that without hesitation or hidden agenda. Her innocence isn't naivety; it's clarity, uncomplicated by the defenses humans build after getting hurt.",
+    quote: "I love Papa and Mama. That's all I need to know."
+  },
+  {
+    id: "recon",
+    name: "Recon",
+    fullName: "Recon",
+    arc: "Fairy Dance",
+    image: "🌿",
+    traits: { boldness: 5, warmth: 7, dominance: 4, idealism: 5, stability: 6, loyalty: 7, analytical: 5, resilience: 6 },
+    tags: ["sidekick", "supportive", "comic-relief"],
+    profile: "Recon is the friend who shows up, no fanfare required. He's not chasing the spotlight — he's genuinely happy to support people he cares about and a little smitten in ways he's not subtle about hiding. His loyalty is uncomplicated and his ego is small enough that he can laugh at himself, which makes him easy company in high-stress situations.",
+    quote: "Wherever Leafa goes, I've got her back."
+  },
+
+  // ===== GGO =====
+  {
+    id: "sinon",
+    name: "Sinon",
+    fullName: "Shino Asada",
+    arc: "GGO",
+    image: "🎯",
+    traits: { boldness: 5, warmth: 5, dominance: 5, idealism: 5, stability: 4, loyalty: 6, analytical: 9, resilience: 6 },
+    tags: ["sniper", "trauma-survivor", "perfectionist", "guarded"],
+    profile: "Sinon turned a childhood trauma into hyper-competence, which works brilliantly in a sniper's seat and considerably less well in her actual nervous system. She's calculating almost to a fault — patient, precise, always thinking three moves ahead — because losing control once cost her something she's still working through. Her guardedness isn't coldness; it's a survival strategy that's slowly starting to loosen once she finds people who don't trigger the old fear.",
+    quote: "I'm not running anymore. Not from this."
+  },
+  {
+    id: "death-gun-sterben",
+    name: "Death Gun (Sterben)",
+    fullName: "Shouichi Shinkawa",
+    arc: "GGO",
+    image: "💀",
+    traits: { boldness: 8, warmth: 1, dominance: 8, idealism: 2, stability: 3, loyalty: 3, analytical: 7, resilience: 4 },
+    tags: ["antagonist", "predatory", "unstable", "killer"],
+    profile: "Sterben mistakes the thrill of real-world consequence for purpose, and the line between game and reality has corroded inside him in a genuinely dangerous way. He's bold to the point of recklessness because he's convinced himself the rules don't apply to him anymore, and there's a brittle instability underneath the menace — this isn't calm villainy, it's compulsion dressed up as ideology.",
+    quote: "In this world, I am Death itself."
+  },
+  {
+    id: "pale-rider",
+    name: "Pale Rider",
+    fullName: "Elrich Schubert",
+    arc: "GGO",
+    image: "🏍️",
+    traits: { boldness: 7, warmth: 4, dominance: 6, idealism: 4, stability: 7, loyalty: 5, analytical: 7, resilience: 7 },
+    tags: ["mercenary", "professional", "veteran"],
+    profile: "Pale Rider treats combat the way a career soldier treats a job: with discipline, professionalism, and minimal flair. He's not chasing glory or working through trauma in-game, he's just very, very good at a thing he's done for a long time, and that competence reads as a kind of calm. There's a code underneath the mercenary exterior, even if it's not loudly advertised.",
+    quote: "Just business. Nothing personal."
+  },
+
+  // ===== ALICIZATION: REAL WORLD / CORE =====
+  {
+    id: "eugeo",
+    name: "Eugeo",
+    fullName: "Eugeo",
+    arc: "Alicization",
+    image: "🌳",
+    traits: { boldness: 6, warmth: 8, dominance: 4, idealism: 9, stability: 5, loyalty: 10, analytical: 5, resilience: 5 },
+    tags: ["devoted-friend", "idealist", "tragic", "gentle-strength"],
+    profile: "Eugeo's entire arc is what happens when someone with a deeply gentle nature is forced to become a fighter for a cause bigger than himself. He never stops being soft-hearted — that's not a phase he grows out of, it's the core of who he is — but he learns to point that gentleness like a weapon in defense of people he loves. His loyalty to Kirito and Alice is total and unwavering, the kind that doesn't calculate cost before acting.",
+    quote: "I don't care what the Taboo Index says. I'm going to save her."
+  },
+  {
+    id: "alice",
+    name: "Alice",
+    fullName: "Alice Synthesis Thirty (Alice Zuberg)",
+    arc: "Alicization",
+    image: "⚜️",
+    traits: { boldness: 8, warmth: 6, dominance: 8, idealism: 8, stability: 7, loyalty: 6, analytical: 7, resilience: 8 },
+    tags: ["knight", "reawakened", "justice-driven", "formidable"],
+    profile: "Alice spent years as an instrument of an order she didn't choose, and the process of remembering who she was before that erasure is, functionally, a process of reclaiming her own moral agency. She's commanding and formidable by nature — a born knight, not a manufactured one — and once her memories return, her sense of justice reasserts itself with real force. She doesn't do anything halfway; conviction, once earned, is total.",
+    quote: "I am Alice Synthesis Thirty. And I remember everything now."
+  },
+  {
+    id: "administrator",
+    name: "Administrator",
+    fullName: "Quinella",
+    arc: "Alicization",
+    image: "🕯️",
+    traits: { boldness: 6, warmth: 1, dominance: 10, idealism: 3, stability: 8, loyalty: 1, analytical: 9, resilience: 8 },
+    tags: ["antagonist", "tyrant", "god-complex", "controller"],
+    profile: "Quinella has had centuries to perfect total control over a world that can't even conceive of resisting her, and that unchecked power has calcified into genuine belief in her own godhood. She's patient and meticulous, willing to let plans unfold over generations, because she's never had to be otherwise. There's no real idealism left in her, just appetite — for permanence, devotion, and a world that exists purely to reflect her back to herself.",
+    quote: "I am the law of this world. There is no other."
+  },
+  {
+    id: "vector",
+    name: "Vector",
+    fullName: "Gabriel Miller",
+    arc: "Alicization",
+    image: "🩸",
+    traits: { boldness: 9, warmth: 0, dominance: 9, idealism: 0, stability: 6, loyalty: 0, analytical: 8, resilience: 7 },
+    tags: ["antagonist", "sociopath", "real-world-threat", "sadist"],
+    profile: "Gabriel is one of the few characters in the franchise with no redeeming undertow at all — he hurts people because he enjoys it, full stop, and he's intelligent enough to be genuinely dangerous about indulging that enjoyment. He's bold and confident because he's rarely faced consequences that matched his actions, and his calm is the calm of someone who has simply never doubted his own impunity.",
+    quote: "Pain is just data. Yours is particularly interesting."
+  },
+  {
+    id: "bercouli",
+    name: "Bercouli",
+    fullName: "Bercouli Synthesis One",
+    arc: "Alicization",
+    image: "🗿",
+    traits: { boldness: 8, warmth: 6, dominance: 8, idealism: 7, stability: 9, loyalty: 7, analytical: 7, resilience: 9 },
+    tags: ["veteran-knight", "mentor", "strongest", "weary"],
+    profile: "Bercouli is what happens when raw talent gets tempered by genuine centuries of experience — he's the strongest knight in the realm and carries it lightly, without needing to prove it. There's a tiredness under the strength; he's seen the cost of the order he serves and isn't blind to its flaws, but his loyalty to the people and world he's protected for so long runs deeper than his doubts. He mentors without condescension, treating younger fighters as colleagues-in-training rather than subordinates.",
+    quote: "Strength means nothing if you've forgotten what you're protecting."
+  },
+  {
+    id: "fanatio",
+    name: "Fanatio",
+    fullName: "Fanatio Synthesis Two",
+    arc: "Alicization",
+    image: "⚔️",
+    traits: { boldness: 8, warmth: 4, dominance: 8, idealism: 6, stability: 7, loyalty: 8, analytical: 6, resilience: 7 },
+    tags: ["elite-knight", "disciplined", "devoted", "intense"],
+    profile: "Fanatio's identity is built almost entirely around being the strongest female knight and proving that competence in combat every time it's questioned. She's intensely disciplined, holding herself (and others) to exacting standards, and her devotion to the Administrator was, for most of her knighthood, total and unquestioning — a loyalty that says more about how thoroughly her independent will was suppressed than about her actual character.",
+    quote: "I have never lost. I do not intend to start now."
+  },
+  {
+    id: "deusolbert",
+    name: "Deusolbert",
+    fullName: "Deusolbert Synthesis Seven",
+    arc: "Alicization",
+    image: "🔥",
+    traits: { boldness: 7, warmth: 4, dominance: 6, idealism: 6, stability: 7, loyalty: 8, analytical: 7, resilience: 7 },
+    tags: ["knight", "duty-bound", "fire-affinity", "stoic"],
+    profile: "Deusolbert approaches his duty the way a craftsman approaches a discipline — exacting, methodical, unwilling to cut corners even against opponents he respects. He's stoic in combat and in temperament, rarely showing visible frustration even under pressure, and his loyalty to the Axiom Church's order isn't blind fanaticism so much as genuine belief in the structure he's spent his life serving.",
+    quote: "A knight's duty is not negotiated. It is fulfilled."
+  },
+  {
+    id: "sortiliena",
+    name: "Sortiliena (Sheyta)",
+    fullName: "Sortiliena Serlut",
+    arc: "Alicization",
+    image: "🌸",
+    traits: { boldness: 6, warmth: 7, dominance: 5, idealism: 7, stability: 6, loyalty: 7, analytical: 6, resilience: 6 },
+    tags: ["trainee-knight", "earnest", "growing", "warm"],
+    profile: "Sheyta is still becoming who she's going to be, which makes her more openly emotional and warmer than the fully 'synthesized' knights around her. She admires Bercouli deeply and that admiration shapes her ambitions, but she hasn't yet had her independent will worn down the way the older knights have — there's a freshness to her idealism that hasn't curdled into either fanaticism or cynicism.",
+    quote: "I want to become a knight worth admiring, not just a strong one."
+  },
+  {
+    id: "iskahn",
+    name: "Iskahn",
+    fullName: "Iskahn",
+    arc: "Alicization",
+    image: "🥊",
+    traits: { boldness: 9, warmth: 6, dominance: 9, idealism: 6, stability: 6, loyalty: 6, analytical: 5, resilience: 8 },
+    tags: ["pugilist-chief", "warrior", "pragmatic-ally", "proud"],
+    profile: "Iskahn earned his position the only way his people respect — by fighting for it and winning — and that ethos shapes everything about how he leads: directly, physically, with no patience for political maneuvering. He's proud, sometimes to the point of stubbornness, but he's also pragmatic enough to recognize a worthy ally when he sees one, even across old enemy lines, and once he respects you, that respect is durable.",
+    quote: "Words are wind. Show me your fists, then we'll talk."
+  },
+  {
+    id: "ronye",
+    name: "Ronye",
+    fullName: "Ronye Arabel",
+    arc: "Alicization",
+    image: "📖",
+    traits: { boldness: 4, warmth: 8, dominance: 3, idealism: 7, stability: 6, loyalty: 8, analytical: 5, resilience: 5 },
+    tags: ["student", "gentle", "devoted", "supportive"],
+    profile: "Ronye is quietly devoted in a way that doesn't ask for credit — she shows up consistently for the people she cares about, does the work, and doesn't make a performance of her loyalty. She's not naturally bold, but she's not a pushover either; her gentleness coexists with a real backbone when something she believes in is threatened.",
+    quote: "I just want to be someone he can rely on."
+  },
+  {
+    id: "tiese",
+    name: "Tiese",
+    fullName: "Tiese Schtrinen",
+    arc: "Alicization",
+    image: "🌼",
+    traits: { boldness: 5, warmth: 8, dominance: 4, idealism: 7, stability: 5, loyalty: 8, analytical: 5, resilience: 5 },
+    tags: ["student", "warm", "devoted", "expressive"],
+    profile: "Tiese wears her feelings closer to the surface than her friend Ronye does — quicker to blush, quicker to worry, quicker to act on a crush or a fear. That openness makes her endearing and occasionally puts her in over her head, but it also means she's never pretending to be something she's not, which counts for a lot in a world full of masks and synthesized loyalties.",
+    quote: "I can't just stand here and do nothing. Not when it matters this much."
+  },
+  {
+    id: "kikuoka",
+    name: "Kikuoka",
+    fullName: "Seijirou Kikuoka",
+    arc: "Alicization (Real World)",
+    image: "🕴️",
+    traits: { boldness: 6, warmth: 4, dominance: 7, idealism: 4, stability: 8, loyalty: 5, analytical: 9, resilience: 8 },
+    tags: ["government-agent", "manipulative-but-purposeful", "strategist"],
+    profile: "Kikuoka operates several moves ahead of everyone in the room, including the people he's supposedly working with, and he's comfortable with the moral ambiguity that comes with that. He's not malicious, exactly, but he treats people as resources toward outcomes he's decided are worth the cost — a pragmatism that reads as coldness even when his actual goals are defensible.",
+    quote: "Sometimes protecting people means not telling them everything."
+  },
+  {
+    id: "rain",
+    name: "Rain",
+    fullName: "Rain",
+    arc: "Alicization (Real World)",
+    image: "🔬",
+    traits: { boldness: 5, warmth: 6, dominance: 5, idealism: 6, stability: 7, loyalty: 6, analytical: 8, resilience: 6 },
+    tags: ["researcher", "competent", "behind-the-scenes"],
+    profile: "Rain is the kind of capable professional who keeps a massive, ethically complicated project functioning without ever needing the spotlight. Methodical and detail-oriented, she cares about doing the work correctly more than getting credit for it, which makes her dependable in exactly the unglamorous way large projects actually need.",
+    quote: "Get the details right. Everything else follows from that."
+  },
+
+  // ===== WAR OF UNDERWORLD ADDITIONS =====
+  {
+    id: "renly",
+    name: "Renly",
+    fullName: "Renly Synthesis Twenty-Seven",
+    arc: "War of Underworld",
+    image: "🌟",
+    traits: { boldness: 7, warmth: 6, dominance: 5, idealism: 6, stability: 6, loyalty: 6, analytical: 5, resilience: 6 },
+    tags: ["young-knight", "earnest", "competitive"],
+    profile: "Renly is young and eager to prove himself, which sometimes tips into overconfidence, but there's nothing malicious in his competitiveness — he genuinely wants to be good enough to matter. He respects strength when he sees it and isn't too proud to learn from people who outclass him, which is a healthier relationship with ego than a lot of knights twice his rank manage.",
+    quote: "I'll show you I'm not just some rookie."
+  },
+  {
+    id: "linel-fizel",
+    name: "Linel & Fizel",
+    fullName: "Linel and Fizel",
+    arc: "War of Underworld",
+    image: "🌀",
+    traits: { boldness: 6, warmth: 6, dominance: 5, idealism: 5, stability: 7, loyalty: 7, analytical: 6, resilience: 6 },
+    tags: ["paired-knights", "synchronized", "supportive"],
+    profile: "Linel and Fizel function almost as a single tactical unit — their value comes from how well they read and complement each other rather than individual brilliance. There's something genuinely nice about a partnership built on trust that thorough rather than dramatic, the kind of bond that doesn't need a crisis to prove itself.",
+    quote: "Together, we don't have blind spots."
+  },
+  {
+    id: "vassago",
+    name: "Vassago",
+    fullName: "Vassago Casals",
+    arc: "War of Underworld",
+    image: "🦴",
+    traits: { boldness: 8, warmth: 2, dominance: 7, idealism: 2, stability: 5, loyalty: 4, analytical: 6, resilience: 6 },
+    tags: ["dark-territory-officer", "ruthless", "ambitious"],
+    profile: "Vassago is ambitious in a world that rewards naked ambition, and he's shed most of the softer instincts that might slow that climb down. He's not unintelligent, but he leads with aggression first and calculation second, which makes him dangerous in the short term and vulnerable to better-prepared opponents in the long one.",
+    quote: "Power is the only law that matters down here."
+  },
+  {
+    id: "volo",
+    name: "Volo Levantein",
+    fullName: "Volo Levantein",
+    arc: "War of Underworld",
+    image: "🌑",
+    traits: { boldness: 7, warmth: 3, dominance: 6, idealism: 3, stability: 6, loyalty: 5, analytical: 6, resilience: 6 },
+    tags: ["dark-knight", "soldier", "grim"],
+    profile: "Volo carries himself like a soldier who's made peace with the grim parts of his job, which reads as coldness but is closer to a defense mechanism. He's competent and follows orders without much visible internal conflict, but there are flashes of something more complicated underneath the discipline — a person who chose this path rather than one born fully formed for cruelty.",
+    quote: "Orders are orders. Feelings don't change the outcome."
+  },
+
+  // ===== ADDITIONAL AINCRAD / CROSS-ARC SUPPORTING CAST =====
+  {
+    id: "yulier",
+    name: "Yulier",
+    fullName: "Yulier",
+    arc: "Aincrad",
+    image: "🍷",
+    traits: { boldness: 5, warmth: 7, dominance: 6, idealism: 5, stability: 7, loyalty: 7, analytical: 6, resilience: 7 },
+    tags: ["officer", "steady", "warm-but-composed"],
+    profile: "Yulier carries officer-level composure without losing the warmth that makes her approachable — she's the kind of second-in-command who keeps a guild's morale intact through sheer steady presence. She doesn't need to be the loudest voice in the room to be the one people trust when things go sideways.",
+    quote: "Calm doesn't mean we're not taking this seriously. It means we can."
+  },
+  {
+    id: "thinker",
+    name: "Thinker",
+    fullName: "Thinker",
+    arc: "Aincrad",
+    image: "🕵️",
+    traits: { boldness: 4, warmth: 4, dominance: 5, idealism: 4, stability: 7, loyalty: 4, analytical: 9, resilience: 6 },
+    tags: ["information-broker", "neutral", "calculating"],
+    profile: "Thinker treats Aincrad like a market of information rather than a battlefield, staying deliberately outside most factional drama so the intel stays valuable. That neutrality can look like coldness, but it's really a survival strategy — knowing things is power when you're not strong enough to fight for it directly.",
+    quote: "Information has a price. So does ignorance."
+  },
+  {
+    id: "diavel",
+    name: "Diavel",
+    fullName: "Diavel",
+    arc: "Aincrad",
+    image: "🛡️",
+    traits: { boldness: 8, warmth: 6, dominance: 8, idealism: 7, stability: 6, loyalty: 5, analytical: 6, resilience: 5 },
+    tags: ["leader", "self-sacrificing", "image-conscious"],
+    profile: "Diavel wanted to be the hero everyone needed at the start of an impossible situation, and there's something genuinely admirable in stepping up to organize total strangers under pressure. His ambition had a vain streak — wanting credit alongside the actual desire to help — but his death didn't undercut the sincerity of his effort; it just proved the game didn't care about good intentions.",
+    quote: "Someone has to go first. It should be me."
+  },
+
+  // ===== MORE ALICIZATION ADDITIONS =====
+  {
+    id: "selka",
+    name: "Selka",
+    fullName: "Selka Zuberg",
+    arc: "Alicization",
+    image: "🕊️",
+    traits: { boldness: 4, warmth: 8, dominance: 3, idealism: 6, stability: 5, loyalty: 8, analytical: 4, resilience: 5 },
+    tags: ["younger-sister", "gentle", "hopeful"],
+    profile: "Selka grew up defined partly by absence — a sister taken from her and a village that moved on around that loss — yet she stayed gentle rather than hardening. Her hope isn't naive; it's a quiet, stubborn refusal to give up on people she loves even when the world gives her every reason to.",
+    quote: "I never stopped believing she'd come back to us."
+  },
+  {
+    id: "humbert",
+    name: "Humbert Zizek",
+    fullName: "Humbert Zizek",
+    arc: "Alicization",
+    image: "🪙",
+    traits: { boldness: 5, warmth: 1, dominance: 7, idealism: 1, stability: 5, loyalty: 2, analytical: 4, resilience: 4 },
+    tags: ["noble", "bully", "petty"],
+    profile: "Humbert is entitlement with a title attached — he leans on inherited status to get away with treating people beneath his rank as disposable. There's no real depth or ideology to unpack; it's small cruelty enabled by a system that rarely makes nobles answer for it.",
+    quote: "Do you know who I am? Apparently not."
+  },
+  {
+    id: "higa",
+    name: "Higa",
+    fullName: "Higa Takeru",
+    arc: "Alicization (Real World)",
+    image: "💻",
+    traits: { boldness: 4, warmth: 6, dominance: 4, idealism: 6, stability: 7, loyalty: 6, analytical: 9, resilience: 6 },
+    tags: ["researcher", "tech-focused", "earnest"],
+    profile: "Higa is the engineer who gets quietly excited about the technical puzzle even in the middle of an ethically fraught project, because curiosity is his honest default mode. He's not naive about the stakes, but his instinct is to solve the problem in front of him competently and let bigger moral questions get sorted out by people whose job that is.",
+    quote: "The data doesn't lie. Let's just see what it actually says."
+  },
+];
+
+// Scenario-based questions, scored against trait axes.
+// Wording note: options are written as plain behavioral statements with no
+// self-justifying or value-laden language, so no single option reads as the
+// "heroic" or "smart" pick — the goal is to measure what someone would
+// actually do, not which answer flatters them.
+const SCENARIO_QUESTIONS = [
+  {
+    id: "q1",
+    text: "A fight has gone wrong — people nearby are down or scattering. In the next few seconds, what do you do?",
+    options: [
+      { text: "I push further into the fight myself, putting myself between it and everyone else.", deltas: { boldness: 3, loyalty: 2, stability: -1 } },
+      { text: "I call for the group to pull back and regroup before doing anything else.", deltas: { analytical: 3, dominance: 2, boldness: -1 } },
+      { text: "I go straight for whoever's most exposed and get them clear of it.", deltas: { warmth: 3, loyalty: 2, dominance: -1 } },
+      { text: "I hold my position and wait for an opening rather than reacting right away.", deltas: { analytical: 3, stability: 2, boldness: -1 } }
+    ]
+  },
+  {
+    id: "q2",
+    text: "Someone in your group keeps making mistakes that affect everyone. What's your response?",
+    options: [
+      { text: "I pull them aside one-on-one to figure out what's actually going wrong.", deltas: { warmth: 3, idealism: 1, dominance: 1 } },
+      { text: "I say what I'm seeing directly, in the moment, regardless of who else is around.", deltas: { dominance: 3, idealism: -1, stability: 1 } },
+      { text: "I adjust what I'm doing to cover for it without turning it into a conversation.", deltas: { warmth: 1, loyalty: 2, dominance: -2 } },
+      { text: "I suggest they sit this one out rather than continue as things are.", deltas: { analytical: 2, dominance: 1, warmth: -1 } }
+    ]
+  },
+  {
+    id: "q3",
+    text: "You have information that could change the outcome of something big, but sharing it puts you at risk. What do you do?",
+    options: [
+      { text: "I share it right away, regardless of what it costs me.", deltas: { idealism: 3, boldness: 2, stability: -1 } },
+      { text: "I look for the safest way to get it out, even if that takes longer.", deltas: { analytical: 3, idealism: 1, boldness: -1 } },
+      { text: "I hold onto it and use it to negotiate something for the people I trust.", deltas: { analytical: 2, idealism: -2, dominance: 2 } },
+      { text: "I sit on it until I understand exactly what happens once it's out.", deltas: { stability: 2, analytical: 2, boldness: -2 } }
+    ]
+  },
+  {
+    id: "q4",
+    text: "Someone close to you is about to make a decision you disagree with. What do you do?",
+    options: [
+      { text: "I tell them plainly what I think, even if it's not what they want to hear.", deltas: { dominance: 2, idealism: 1, warmth: -1 } },
+      { text: "I back their decision — it's theirs to make, not mine.", deltas: { warmth: 2, idealism: -1, loyalty: 2 } },
+      { text: "I ask questions and let them work through it on their own.", deltas: { analytical: 2, warmth: 1, dominance: -1 } },
+      { text: "I stay close by so I'm there, whatever happens next.", deltas: { loyalty: 3, warmth: 2, boldness: -1 } }
+    ]
+  },
+  {
+    id: "q5",
+    text: "You're offered real control — over a system, a group, a territory — but taking it means compromising something you hold to. What do you do?",
+    options: [
+      { text: "I take it. Having that control matters more to me than how it was offered.", deltas: { dominance: 3, idealism: -1, boldness: 1 } },
+      { text: "I turn it down — there's a line here I'm not willing to cross.", deltas: { idealism: 3, stability: 1, dominance: -1 } },
+      { text: "I take it, planning to work around the part I don't agree with later.", deltas: { analytical: 3, dominance: 1, idealism: -1 } },
+      { text: "I push back on the terms and try to get something different offered instead.", deltas: { analytical: 2, dominance: 1, idealism: 1 } }
+    ]
+  },
+  {
+    id: "q6",
+    text: "Something painful just happened — a loss, a defeat, something that actually hurt. What's the pattern that follows?",
+    options: [
+      { text: "I put my energy into getting stronger so I'm not in that position again.", deltas: { boldness: 2, resilience: -1, loyalty: 1 } },
+      { text: "I lean on the people close to me and let them carry some of it with me.", deltas: { warmth: 3, resilience: 2, loyalty: 1 } },
+      { text: "I need real time alone with it before I'm any good to anyone else.", deltas: { stability: -1, resilience: 1, warmth: -2 } },
+      { text: "I keep moving and functioning, and deal with it later, if at all.", deltas: { stability: 2, resilience: -2, analytical: 1 } }
+    ]
+  },
+  {
+    id: "q7",
+    text: "In a high-stakes group operation, which role do you gravitate toward?",
+    options: [
+      { text: "Out front — first into whatever's happening.", deltas: { boldness: 3, dominance: 1 } },
+      { text: "Coordinating — making the calls everyone else follows.", deltas: { dominance: 3, analytical: 1 } },
+      { text: "Keeping everyone else equipped, covered, and able to do their job.", deltas: { warmth: 3, dominance: -2 } },
+      { text: "Gathering information and finding the angle nobody else has noticed.", deltas: { analytical: 3, boldness: -1 } }
+    ]
+  },
+  {
+    id: "q8",
+    text: "A stranger asks for your help with something dangerous and gives you almost no explanation. What do you do?",
+    options: [
+      { text: "I help, without needing the full reason first.", deltas: { idealism: 3, warmth: 2, boldness: 1 } },
+      { text: "I need the full picture before I commit to anything.", deltas: { analytical: 3, stability: 1, idealism: -1 } },
+      { text: "What's actually in it for me factors into the decision.", deltas: { idealism: -2, analytical: 1, dominance: 1 } },
+      { text: "I'll help, but I stay alert and keep watching my own back the whole time.", deltas: { analytical: 2, idealism: 1, stability: 1 } }
+    ]
+  }
+];
+
+// Trait-slider axes for the direct self-rating portion.
+// Wording note: pole labels are written as plain behavior, not as
+// good/bad-coded adjectives (e.g. not "Reckless" vs "Cautious", which
+// implicitly flatters one side) — this keeps a person's honest answer
+// from being skewed by which word just sounds nicer.
+const TRAIT_AXES = [
+  { id: "boldness", left: "I read the situation first", right: "I'm already moving", question: "When something risky is unfolding right in front of you, what's closer to your default?" },
+  { id: "warmth", left: "I stay reserved at first", right: "I warm up almost right away", question: "With people you've just met, how do you usually operate?" },
+  { id: "dominance", left: "I wait to see who steps up", right: "I tend to be the one who steps up", question: "When a group has no clear leader yet, what usually happens with you?" },
+  { id: "idealism", left: "The outcome that actually works", right: "The principle, regardless of outcome", question: "When a principle and a practical result point in different directions, which pulls harder?" },
+  { id: "stability", left: "It shows right away", right: "It stays contained, even if it's there underneath", question: "When something hits you emotionally, what shows on the outside?" },
+  { id: "loyalty", left: "I commit, but keep my own footing", right: "I commit fully, and it becomes part of who I am", question: "When you commit to a person or a cause, what does that tend to look like?" },
+  { id: "analytical", left: "I go with what feels right", right: "I work through the angles first", question: "When a big decision is in front of you, how do you usually arrive at it?" },
+  { id: "resilience", left: "I carry it with me for a while", right: "I move through it fairly quickly", question: "After something painful happens, what's the pattern that usually follows?" }
+];
+
+</script>
+<script>
+(function(){
+  const panel = document.getElementById('panel');
+  const headerTag = document.getElementById('headerTag');
+
+  // ----- STATE -----
+  let stage = 'intro'; // intro -> sliders -> scenarios -> result
+  let sliderAnswers = {};
+  let scenarioDeltas = {};
+  let scenarioIndex = 0;
+  let sliderIndex = 0;
+  const TOTAL_SLIDERS = TRAIT_AXES.length;
+  const TOTAL_SCENARIOS = SCENARIO_QUESTIONS.length;
+  const AXIS_KEYS = ["boldness","warmth","dominance","idealism","stability","loyalty","analytical","resilience"];
+
+  // Engagement telemetry — how someone takes the test feeds into the result
+  // alongside what they explicitly answer.
+  let telemetry = {
+    sliderRecords: [],    // { axis, time(ms), adjustCount, value }
+    scenarioRecords: [],  // { time(ms), hoverCount }
+    backPresses: 0,
+    quizStartTime: null
+  };
+
+  function resetState(){
+    sliderAnswers = {}; TRAIT_AXES.forEach(a => sliderAnswers[a.id] = 5);
+    scenarioDeltas = {}; AXIS_KEYS.forEach(k => scenarioDeltas[k]=0);
+    scenarioIndex = 0; sliderIndex = 0;
+    telemetry = { sliderRecords: [], scenarioRecords: [], backPresses: 0, quizStartTime: null };
+  }
+  resetState();
+
+  function render(){
+    if(stage === 'intro') renderIntro();
+    else if(stage === 'sliders') renderSliders();
+    else if(stage === 'scenarios') renderScenario();
+    else if(stage === 'result') renderResult();
+  }
+
+  function renderIntro(){
+    headerTag.textContent = 'v1.05 // STANDBY';
+    panel.innerHTML = `
+      <div class="intro">
+        <div class="meta-line">&gt; AWAITING LINK START SIGNAL...</div>
+        <h2>Find your closest SAO character match</h2>
+        <p>This scan runs two passes: first you'll self-rate across eight personality axes, then you'll walk through eight in-game scenarios where there's no obviously "right" answer — just the one that's actually you.</p>
+        <p>Your combined profile, plus a read on how you actually took the test, gets compared against a roster of ${CHARACTERS.length} characters spanning Aincrad through the War of Underworld.</p>
+        <div class="link-start-wrap">
+          <button class="btn-linkstart" id="linkStartBtn" aria-label="Link Start — begin the scan">LINK<br>START</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('linkStartBtn').addEventListener('click', (e)=>{
+      e.currentTarget.disabled = true;
+      telemetry.quizStartTime = performance.now();
+      startLinkStartSequence();
+    });
+  }
+
+  function renderSliders(){
+    headerTag.textContent = 'v1.05 // CALIBRATING';
+    const axis = TRAIT_AXES[sliderIndex];
+    const pct = Math.round((sliderIndex / TOTAL_SLIDERS) * 100);
+    panel.innerHTML = `
+      ${navHtml('sliders')}
+      ${progressHtml('SELF-ASSESSMENT', sliderIndex, TOTAL_SLIDERS)}
+      <div class="q-window">
+        <div class="q-eyebrow">Trait calibration ${sliderIndex+1} / ${TOTAL_SLIDERS}</div>
+        <div class="q-text">${axis.question}</div>
+        <div class="slider-q">
+          <div class="slider-labels"><span>${axis.left}</span><span style="text-align:right;">${axis.right}</span></div>
+          <input type="range" min="0" max="10" step="1" value="${sliderAnswers[axis.id]}" id="rangeInput" aria-label="${axis.question}">
+        </div>
+        <div class="btn-row">
+          ${sliderIndex>0 ? `<button class="btn secondary" id="backBtn">Back</button>` : ''}
+          <button class="btn" id="nextBtn">${sliderIndex===TOTAL_SLIDERS-1 ? 'Continue to Scenarios' : 'Next'}</button>
+        </div>
+      </div>
+    `;
+    const rangeInput = document.getElementById('rangeInput');
+    const qStart = performance.now();
+    let adjustCount = 0;
+    rangeInput.addEventListener('input', ()=>{ adjustCount++; });
+
+    document.getElementById('nextBtn').addEventListener('click', ()=>{
+      const val = parseInt(rangeInput.value, 10);
+      sliderAnswers[axis.id] = val;
+      telemetry.sliderRecords.push({ axis: axis.id, time: performance.now()-qStart, adjustCount, value: val });
+      if(sliderIndex < TOTAL_SLIDERS-1){ sliderIndex++; render(); }
+      else { stage='scenarios'; scenarioIndex=0; render(); }
+    });
+    const backBtn = document.getElementById('backBtn');
+    if(backBtn) backBtn.addEventListener('click', ()=>{
+      sliderAnswers[axis.id] = parseInt(rangeInput.value, 10);
+      telemetry.backPresses++;
+      sliderIndex--; render();
+    });
+  }
+
+  function renderScenario(){
+    headerTag.textContent = 'v1.05 // SCENARIO_SIM';
+    const q = SCENARIO_QUESTIONS[scenarioIndex];
+    panel.innerHTML = `
+      ${navHtml('scenarios')}
+      ${progressHtml('SCENARIO SIMULATION', scenarioIndex, TOTAL_SCENARIOS)}
+      <div class="q-window">
+        <div class="q-eyebrow">Scenario ${scenarioIndex+1} / ${TOTAL_SCENARIOS}</div>
+        <div class="q-text">${q.text}</div>
+        <div class="option-list">
+          ${q.options.map((opt, i) => `
+            <button class="option-btn" data-idx="${i}">
+              <span class="marker">${String.fromCharCode(65+i)}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    const qStart = performance.now();
+    const hoverSet = new Set();
+    panel.querySelectorAll('.option-btn').forEach(btn=>{
+      btn.addEventListener('mouseenter', ()=>{ hoverSet.add(btn.dataset.idx); });
+      btn.addEventListener('click', ()=>{
+        const opt = q.options[parseInt(btn.dataset.idx,10)];
+        Object.entries(opt.deltas).forEach(([k,v])=>{
+          scenarioDeltas[k] = (scenarioDeltas[k]||0) + v;
+        });
+        hoverSet.add(btn.dataset.idx);
+        telemetry.scenarioRecords.push({ time: performance.now()-qStart, hoverCount: hoverSet.size });
+        if(scenarioIndex < TOTAL_SCENARIOS-1){ scenarioIndex++; render(); }
+        else { stage='result'; render(); }
+      });
+    });
+  }
+
+  function navHtml(current){
+    const stages = [
+      {id:'sliders', label:'Traits'},
+      {id:'scenarios', label:'Scenarios'},
+      {id:'result', label:'Result'}
+    ];
+    return `<div class="stage-nav">
+      ${stages.map(s=>{
+        let cls = 'stage-pill';
+        if(s.id===current) cls += ' active';
+        else if((current==='scenarios'&&s.id==='sliders') || (current==='result')) cls += ' done';
+        return `<span class="${cls}">${s.label}</span>`;
+      }).join('')}
+    </div>`;
+  }
+
+  function progressHtml(label, idx, total){
+    const pct = Math.round((idx/total)*100);
+    return `<div class="hp-bar-wrap">
+      <div class="hp-bar-label"><span>${label}</span><span>${pct}%</span></div>
+      <div class="hp-bar-track"><div class="hp-bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+
+  // ===== LINK START SEQUENCE =====
+  let threeLoadAttempted = false;
+  let threeLoadResolved = false;
+
+  function loadThree(callback){
+    if(window.THREE){ callback(true); return; }
+    if(threeLoadAttempted){
+      // already attempting; just wait briefly then fall back
+      setTimeout(()=>{ callback(!!window.THREE); }, 400);
+      return;
+    }
+    threeLoadAttempted = true;
+    let done = false;
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    script.onload = ()=>{ if(!done){ done = true; callback(true); } };
+    script.onerror = ()=>{ if(!done){ done = true; callback(false); } };
+    document.head.appendChild(script);
+    setTimeout(()=>{ if(!done){ done = true; callback(!!window.THREE); } }, 1600);
+  }
+
+  function startLinkStartSequence(){
+    const overlay = document.getElementById('linkStartOverlay');
+    const textEl = document.getElementById('linkStartText');
+    const flashEl = document.getElementById('invertFlash');
+    const canvas = document.getElementById('linkStartCanvas');
+    const skipBtn = document.getElementById('skipLinkStart');
+
+    overlay.style.display = 'block';
+    overlay.style.filter = 'none';
+    requestAnimationFrame(()=>{ overlay.style.opacity = '1'; });
+    textEl.style.transition = 'none';
+    textEl.style.opacity = '0';
+    textEl.style.transform = 'translate(-50%,-50%) scale(1.4)';
+    flashEl.style.transition = 'none';
+    flashEl.style.opacity = '0';
+    overlay.classList.remove('css-fallback');
+
+    let cleanupFn = null;
+    let finished = false;
+
+    function doFinish(){
+      if(finished) return;
+      finished = true;
+      if(cleanupFn) cleanupFn();
+      skipBtn.removeEventListener('click', skipHandler);
+      finishLinkStart(overlay);
+    }
+    function skipHandler(){ doFinish(); }
+    skipBtn.addEventListener('click', skipHandler);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reducedMotion){
+      doFinish();
+      return;
+    }
+
+    loadThree(function(success){
+      if(finished) return;
+      if(success && window.THREE){
+        cleanupFn = runThreeLinkStart(canvas, overlay, textEl, flashEl, doFinish);
+      } else {
+        cleanupFn = runCssLinkStart(overlay, textEl, flashEl, doFinish);
+      }
+    });
+  }
+
+  function finishLinkStart(overlay){
+    overlay.style.transition = 'opacity 0.4s ease';
+    overlay.style.opacity = '0';
+    setTimeout(()=>{
+      overlay.style.display = 'none';
+      overlay.classList.remove('css-fallback');
+      stage = 'sliders'; sliderIndex = 0; render();
+    }, 420);
+  }
+
+  function strobeInvert(flashEl, overlay, onDone){
+    let count = 0;
+    const maxCount = 4;
+    function pulse(){
+      flashEl.style.transition = 'none';
+      flashEl.style.opacity = count % 2 === 0 ? '1' : '0';
+      overlay.style.filter = count % 2 === 0 ? 'invert(1)' : 'none';
+      count++;
+      if(count < maxCount){
+        setTimeout(pulse, 90);
+      } else {
+        overlay.style.filter = 'none';
+        flashEl.style.opacity = '1';
+        setTimeout(()=>{
+          flashEl.style.transition = 'opacity 0.5s ease';
+          flashEl.style.opacity = '0';
+          onDone();
+        }, 160);
+      }
+    }
+    pulse();
+  }
+
+  function runThreeLinkStart(canvas, overlay, textEl, flashEl, onDone){
+    const w = window.innerWidth, h = window.innerHeight;
+    let renderer;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, w/h, 0.1, 1000);
+    camera.position.z = 6;
+    try{
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+    }catch(e){
+      return runCssLinkStart(overlay, textEl, flashEl, onDone);
+    }
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+
+    // warp particle field
+    const count = 600;
+    const positions = new Float32Array(count*3);
+    for(let i=0;i<count;i++){
+      const radius = 1.5 + Math.random()*14;
+      const theta = Math.random()*Math.PI*2;
+      positions[i*3] = Math.cos(theta)*radius;
+      positions[i*3+1] = Math.sin(theta)*radius;
+      positions[i*3+2] = -Math.random()*40 - 4;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const mat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.06, transparent: true, opacity: 0.85 });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+
+    // expanding ring of wireframe polyhedra
+    const ringGroup = new THREE.Group();
+    const ringCount = 20;
+    for(let i=0;i<ringCount;i++){
+      const angle = (i/ringCount)*Math.PI*2;
+      const g = new THREE.IcosahedronGeometry(0.16, 0);
+      const m = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.9 });
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(Math.cos(angle)*2.2, Math.sin(angle)*2.2, 0);
+      ringGroup.add(mesh);
+    }
+    scene.add(ringGroup);
+
+    const start = performance.now();
+    const DURATION = 2500;
+    let rafId;
+    let stopped = false;
+
+    function tick(){
+      if(stopped) return;
+      const elapsed = performance.now()-start;
+      const t = elapsed/1000;
+      const posAttr = points.geometry.attributes.position;
+      for(let i=0;i<posAttr.count;i++){
+        posAttr.array[i*3+2] += 0.4 + t*1.4;
+        if(posAttr.array[i*3+2] > 6){ posAttr.array[i*3+2] = -40; }
+      }
+      posAttr.needsUpdate = true;
+      ringGroup.rotation.z += 0.015 + t*0.01;
+      ringGroup.scale.setScalar(1 + t*0.45);
+      ringGroup.children.forEach(m=>{ m.rotation.x += 0.04; m.rotation.y += 0.05; });
+      renderer.render(scene, camera);
+      if(elapsed < DURATION){
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+    tick();
+
+    const textTimer = setTimeout(()=>{
+      textEl.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      textEl.style.opacity = '1';
+      textEl.style.transform = 'translate(-50%,-50%) scale(1)';
+    }, 650);
+
+    const climaxTimer = setTimeout(()=>{
+      strobeInvert(flashEl, overlay, function(){
+        stopped = true;
+        cancelAnimationFrame(rafId);
+        try{ renderer.dispose(); }catch(e){}
+        onDone();
+      });
+    }, DURATION);
+
+    return function cleanup(){
+      stopped = true;
+      clearTimeout(textTimer);
+      clearTimeout(climaxTimer);
+      cancelAnimationFrame(rafId);
+      try{ renderer.dispose(); }catch(e){}
+    };
+  }
+
+  function runCssLinkStart(overlay, textEl, flashEl, onDone){
+    overlay.classList.add('css-fallback');
+    let stopped = false;
+
+    const textTimer = setTimeout(()=>{
+      if(stopped) return;
+      textEl.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      textEl.style.opacity = '1';
+      textEl.style.transform = 'translate(-50%,-50%) scale(1)';
+    }, 500);
+
+    const climaxTimer = setTimeout(()=>{
+      if(stopped) return;
+      strobeInvert(flashEl, overlay, function(){
+        overlay.classList.remove('css-fallback');
+        onDone();
+      });
+    }, 1900);
+
+    return function cleanup(){
+      stopped = true;
+      clearTimeout(textTimer);
+      clearTimeout(climaxTimer);
+      overlay.classList.remove('css-fallback');
+    };
+  }
+
+  // ===== SCORING =====
+  function computeBehaviorDeltas(){
+    const deltas = {}; AXIS_KEYS.forEach(k=>deltas[k]=0);
+
+    if(telemetry.scenarioRecords.length){
+      const times = telemetry.scenarioRecords.map(r=>r.time);
+      const avgTime = times.reduce((a,b)=>a+b,0)/times.length;
+      if(avgTime < 3500){ deltas.boldness += 0.9; deltas.analytical -= 0.5; }
+      else if(avgTime > 14000){ deltas.analytical += 0.9; deltas.boldness -= 0.5; }
+
+      const hovers = telemetry.scenarioRecords.map(r=>r.hoverCount);
+      const avgHover = hovers.reduce((a,b)=>a+b,0)/hovers.length;
+      const hoverVariance = Math.max(...hovers) - Math.min(...hovers);
+      if(hoverVariance > 0){
+        if(avgHover >= 2.2){ deltas.analytical += 0.6; }
+        else if(avgHover <= 1.2){ deltas.boldness += 0.4; deltas.dominance += 0.3; }
+      }
+    }
+
+    if(telemetry.sliderRecords.length){
+      const adjustCounts = telemetry.sliderRecords.map(r=>r.adjustCount);
+      const avgAdjust = adjustCounts.reduce((a,b)=>a+b,0)/adjustCounts.length;
+      if(avgAdjust > 4){ deltas.analytical += 0.6; deltas.stability -= 0.3; }
+      else if(avgAdjust <= 1){ deltas.boldness += 0.3; }
+
+      const extremity = telemetry.sliderRecords.reduce((a,r)=>a+Math.abs(r.value-5),0)/telemetry.sliderRecords.length;
+      if(extremity > 3){ deltas.dominance += 0.4; deltas.stability += 0.3; }
+      else if(extremity < 1.3){ deltas.warmth += 0.3; deltas.dominance -= 0.3; }
+    }
+
+    if(telemetry.backPresses >= 3){ deltas.analytical += 0.4; }
+
+    return deltas;
+  }
+
+  function computeUserVector(){
+    const vector = {};
+    const maxAbs = Math.max(1, ...AXIS_KEYS.map(k=>Math.abs(scenarioDeltas[k]||0)));
+    AXIS_KEYS.forEach(k=>{
+      const sliderVal = sliderAnswers[k];
+      const scenarioNorm = 5 + ((scenarioDeltas[k]||0) / maxAbs) * 5;
+      vector[k] = sliderVal*0.6 + scenarioNorm*0.4;
+    });
+    const behavior = computeBehaviorDeltas();
+    AXIS_KEYS.forEach(k=>{
+      vector[k] = Math.min(10, Math.max(0, vector[k] + (behavior[k]||0)));
+    });
+    return vector;
+  }
+
+  function distance(userVec, charTraits){
+    let sumSq = 0;
+    AXIS_KEYS.forEach(k=>{
+      const diff = (userVec[k] - charTraits[k]);
+      sumSq += diff*diff;
+    });
+    return Math.sqrt(sumSq);
+  }
+
+  function computeMatches(){
+    const userVec = computeUserVector();
+    const maxDist = Math.sqrt(AXIS_KEYS.length * 100);
+    const scored = CHARACTERS.map(c=>{
+      const d = distance(userVec, c.traits);
+      const pct = Math.max(0, Math.round((1 - d/maxDist) * 100));
+      return {char: c, dist: d, pct};
+    });
+    scored.sort((a,b)=>a.dist-b.dist);
+    return {userVec, scored};
+  }
+
+  function sharedTraitNarrative(userVec, char){
+    const diffs = AXIS_KEYS.map(k=>({ key:k, diff: Math.abs(userVec[k]-char.traits[k]) })).sort((a,b)=>a.diff-b.diff);
+    return diffs.slice(0,3).map(d=>d.key);
+  }
+
+  function axisLabel(key){
+    const map = {
+      boldness:'Boldness', warmth:'Warmth', dominance:'Dominance', idealism:'Idealism',
+      stability:'Stability', loyalty:'Loyalty', analytical:'Analytical', resilience:'Resilience'
+    };
+    return map[key] || key;
+  }
+
+  function matchSentence(char, sharedKeys){
+    const sentences = {
+      boldness: "You both tend to act first and sort out the consequences after.",
+      warmth: "You both let people in quickly rather than keeping them at arm's length.",
+      dominance: "You both naturally end up steering the room rather than waiting to be told what to do.",
+      idealism: "You both hold onto your principles even when bending them would be easier.",
+      stability: "You both stay even-keeled under pressure instead of spiking emotionally.",
+      loyalty: "You both go all-in on the people and causes you actually commit to.",
+      analytical: "You both default to thinking it through rather than reacting on instinct.",
+      resilience: "You both recover from setbacks faster than most people around you."
+    };
+    return sharedKeys.map(k=>sentences[k]).filter(Boolean)[0] || "";
+  }
+
+  function engagementSummary(){
+    const lines = [];
+    if(telemetry.scenarioRecords.length){
+      const times = telemetry.scenarioRecords.map(r=>r.time);
+      const avgTime = times.reduce((a,b)=>a+b,0)/times.length;
+      let tempo;
+      if(avgTime < 3500) tempo = "Fast — you committed to scenario choices almost on instinct, often in a few seconds.";
+      else if(avgTime > 14000) tempo = "Deliberate — you took real time weighing each scenario before choosing.";
+      else tempo = "Measured — a steady, unhurried pace through each scenario.";
+      lines.push({label:"Decision tempo", value: tempo});
+
+      const hovers = telemetry.scenarioRecords.map(r=>r.hoverCount);
+      const avgHover = hovers.reduce((a,b)=>a+b,0)/hovers.length;
+      const hoverVariance = Math.max(...hovers) - Math.min(...hovers);
+      if(hoverVariance > 0){
+        let explore = avgHover >= 2.2
+          ? "You tended to look across multiple options before settling on one."
+          : "You tended to commit to your first instinct rather than scanning every option.";
+        lines.push({label:"Choice exploration", value: explore});
+      }
+    }
+    if(telemetry.sliderRecords.length){
+      const extremity = telemetry.sliderRecords.reduce((a,r)=>a+Math.abs(r.value-5),0)/telemetry.sliderRecords.length;
+      let confidence;
+      if(extremity > 3) confidence = "You rated yourself toward the extremes on most traits rather than playing it safe in the middle.";
+      else if(extremity < 1.3) confidence = "Your self-ratings clustered close to the middle on most traits.";
+      else confidence = "Your self-ratings landed in a moderate, fairly typical range.";
+      lines.push({label:"Self-rating pattern", value: confidence});
+    }
+    if(telemetry.backPresses >= 2){
+      lines.push({label:"Reconsideration", value:"You went back and adjusted earlier answers more than once before moving on."});
+    }
+    return lines;
+  }
+
+  function renderResult(){
+    headerTag.textContent = 'v1.05 // MATCH_FOUND';
+    const {userVec, scored} = computeMatches();
+    const top = scored[0];
+    const runnersUp = scored.slice(1,4);
+    const sharedKeys = sharedTraitNarrative(userVec, top.char);
+    const engLines = engagementSummary();
+
+    const traitRows = AXIS_KEYS.map(k=>{
+      const userPct = (userVec[k]/10)*100;
+      const charPct = (top.char.traits[k]/10)*100;
+      return `
+        <div class="trait-row">
+          <span class="trait-name">${axisLabel(k)}</span>
+          <div class="trait-track">
+            <div class="trait-fill-user" style="width:${userPct}%"></div>
+            <div class="trait-fill-char" style="width:${charPct}%"></div>
+          </div>
+          <span class="trait-val">${Math.round(userVec[k])}/${top.char.traits[k]}</span>
+        </div>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      ${navHtml('result')}
+      <div class="result-banner">
+        <div class="tag-line">&gt; LINK ESTABLISHED</div>
+      </div>
+      <div class="char-card">
+        <div class="char-head">
+          <div class="char-emoji">${top.char.image}</div>
+          <div>
+            <div class="char-name">${top.char.name}</div>
+            <div class="char-full">${top.char.fullName}</div>
+            <div class="char-arc">${top.char.arc}</div>
+          </div>
+          <div class="match-pct">
+            <div class="num">${top.pct}%</div>
+            <div class="lbl">MATCH</div>
+          </div>
+        </div>
+        <div class="char-quote">"${top.char.quote}"</div>
+        <div class="char-profile">${top.char.profile}</div>
+        <div class="char-profile" style="margin-top:14px;"><strong style="color:#fff8e0;">Why you matched:</strong> Your profile lines up most closely on <strong style="color:var(--cyan);">${sharedKeys.map(axisLabel).join(', ')}</strong> — the traits where your answers landed closest to where ${top.char.name.split(' ')[0]}'s do. ${matchSentence(top.char, sharedKeys)}</div>
+
+        <div class="why-title">Trait Breakdown</div>
+        <div class="legend">
+          <span><i class="sw sw-user"></i> You</span>
+          <span><i class="sw sw-char"></i> ${top.char.name.split(' ')[0]} (line)</span>
+        </div>
+        ${traitRows}
+
+        ${engLines.length ? `
+        <div class="why-title">Engagement Signature</div>
+        <div class="engagement-list">
+          ${engLines.map(l=>`<div class="eng-row"><span class="eng-label">${l.label}</span><span class="eng-value">${l.value}</span></div>`).join('')}
+        </div>
+        <div class="char-profile" style="margin-top:4px; font-size:13px; color:var(--text-dim);">How you took the test factored into this result too — not just what you said about yourself, but how quickly you decided, how much you reconsidered, and how confidently you rated yourself.</div>
+        ` : ''}
+
+        <div class="runner-up-title">Close Behind</div>
+        <div class="runner-up-list">
+          ${runnersUp.map(r=>`
+            <div class="runner-up">
+              <span class="ru-emoji">${r.char.image}</span>
+              <span class="ru-name">${r.char.name}</span>
+              <span style="opacity:0.6;">— ${r.char.arc}</span>
+              <span class="ru-pct">${r.pct}%</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="btn-row">
+          <button class="btn secondary" id="restartBtn">Run Scan Again</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('restartBtn').addEventListener('click', ()=>{
+      resetState();
+      stage = 'intro'; render();
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
